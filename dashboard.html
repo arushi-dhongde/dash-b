@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RaspiHome</title>
+  <style>
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #0b1220, #1e293b);
+      color: #e6eef8;
+      margin: 0;
+      min-height: 100vh;
+      transition: background 0.5s, color 0.5s;
+    }
+    body.light {
+      background: linear-gradient(135deg, #f0f4f8, #dbeafe);
+      color: #0b1220;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    body.light header {
+      background: rgba(255,255,255,0.4);
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+
+    header img {
+      height: 38px;
+      width: 38px;
+      margin-right: 10px;
+    }
+    header .title {
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.3em;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+    nav a {
+      color: #e6eef8;
+      text-decoration: none;
+      margin: 0 10px;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #38bdf8;
+    }
+    body.light nav a {
+      color: #0b1220;
+    }
+    header span#clock {
+      color: #94a3b8;
+      font-size: 0.95em;
+      margin-right: 15px;
+    }
+    .auth-buttons button {
+      background: transparent;
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      margin-left: 10px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .auth-buttons button:hover {
+      background: #38bdf8;
+      color: #0b1220;
+    }
+
+    /* Toggle Switch */
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    .toggle-container input {
+      width: 40px;
+      height: 20px;
+      appearance: none;
+      background: #555;
+      border-radius: 10px;
+      position: relative;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .toggle-container input::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+    .toggle-container input:checked {
+      background: #38bdf8;
+    }
+    .toggle-container input:checked::before {
+      transform: translateX(18px);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 16px;
+      border-radius: 16px;
+      margin-top: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    body.light .card {
+      background: rgba(255,255,255,0.9);
+      color: #0b1220;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    button.device {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+    button.device:hover {
+      opacity: 0.85;
+      transform: scale(1.05);
+    }
+    .on {
+      background: #22c55e;
+      color: #022;
+    }
+    .off {
+      background: #ef4444;
+      color: #210;
+    }
+    img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    h3 {
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #94a3b8;
+      font-size: 0.9em;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 25px;
+      width: 300px;
+      text-align: center;
+      color: #e6eef8;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-content h2 {
+      margin-bottom: 15px;
+      color: #38bdf8;
+    }
+    .modal-content input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 0.95em;
+    }
+    .modal-content button {
+      width: 95%;
+      background: #38bdf8;
+      border: none;
+      border-radius: 6px;
+      padding: 10px;
+      color: #0b1220;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.2s;
+    }
+    .modal-content button:hover {
+      background: #0ea5e9;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <img src="https://upload.wikimedia.org/wikipedia/en/c/cb/Raspberry_Pi_Logo.svg" alt="RaspiHome Logo">
+      RaspiHome
+    </div>
+
+    <nav>
+        <a href="#">🏠 Home</a>
+        <a href="#">⚡ Energy Logs</a>
+        <a href="#">📹 Vision Security</a>
+        <a href="#">📊 Pattern Tracker</a>
+        <a href="#">ℹ️ About</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;">
+      <span id="clock"></span>
+      <div class="toggle-container">
+        <input type="checkbox" id="themeToggle" onclick="toggleTheme()">
+        <label for="themeToggle">🌙</label>
+      </div>
+      <div class="auth-buttons">
+        <button onclick="openModal('login')">Login</button>
+        <button onclick="openModal('register')">Register</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>📸 Live Camera</h3>
+          <img src="https://cdn.pixabay.com/photo/2016/11/29/08/12/cctv-1867524_1280.jpg" alt="Camera Feed">
+        </div>
+
+        <div class="card">
+          <h3>🔌 Energy Monitor</h3>
+          <table>
+            <tr><td>Voltage</td><td id="Voltage">--</td></tr>
+            <tr><td>Current</td><td id="Current">--</td></tr>
+            <tr><td>Power</td><td id="Power">--</td></tr>
+            <tr><td>Energy</td><td id="Energy">--</td></tr>
+            <tr><td>Frequency</td><td id="Freq">--</td></tr>
+            <tr><td>Power Factor</td><td id="PF">--</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>⚙️ System Status</h3>
+          <table>
+            <tr><td>Motion</td><td id="motion">No Motion</td></tr>
+            <tr><td>Face Detection</td><td id="face">No Face</td></tr>
+            <tr><td>Camera</td><td id="camera">OFF</td></tr>
+            <tr><td>PZEM Port</td><td id="port">/dev/ttyUSB0</td></tr>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>🎮 Controls</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="device" id="fanBtn" onclick="toggle('fan')">Fan</button>
+            <button class="device" id="tvBtn" onclick="toggle('tv')">TV</button>
+            <button class="device" id="lightBtn" onclick="toggle('light')">Light</button>
+            <button class="device" id="acBtn" onclick="toggle('ac')">AC</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 RaspiHome — Smart IoT Dashboard</footer>
+
+  <div id="modal" class="modal">
+    <div class="modal-content" id="modal-content"></div>
+  </div>
+
+  <script>
+    // 🕒 Clock
+    function updateClock() {
+      document.getElementById('clock').innerText = new Date().toLocaleString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ⚡ Simulated Energy Data
+    function refresh() {
+      document.getElementById('Voltage').innerText = (220 + Math.random() * 5).toFixed(2);
+      document.getElementById('Current').innerText = (1 + Math.random() * 0.3).toFixed(2);
+      document.getElementById('Power').innerText = (document.getElementById('Voltage').innerText * document.getElementById('Current').innerText).toFixed(2);
+      document.getElementById('Energy').innerText = (Math.random() * 10).toFixed(2);
+      document.getElementById('Freq').innerText = (49 + Math.random()).toFixed(2);
+      document.getElementById('PF').innerText = (0.9 + Math.random() * 0.05).toFixed(2);
+    }
+    setInterval(refresh, 2000);
+    refresh();
+
+    // 💡 Toggle Devices
+    function toggle(name) {
+      const btn = document.getElementById(name + 'Btn');
+      if (btn.classList.contains('on')) {
+        btn.classList.remove('on');
+        btn.classList.add('off');
+        btn.innerText = name.toUpperCase() + ' (OFF)';
+      } else {
+        btn.classList.remove('off');
+        btn.classList.add('on');
+        btn.innerText = name.toUpperCase() + ' (ON)';
+      }
+    }
+
+    // 🌙 Day/Night Mode
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+    }
+
+    // 🔐 Login/Register Modal
+    const modal = document.getElementById('modal');
+    const modalContent = document.getElementById('modal-content');
+    function openModal(type) {
+      modal.style.display = 'flex';
+      modalContent.innerHTML = `
+        <h2>${type === 'login' ? 'Login' : 'Register'}</h2>
+        <input type="text" placeholder="Username" required><br>
+        <input type="password" placeholder="Password" required><br>
+        ${type === 'register' ? '<input type="password" placeholder="Confirm Password" required><br>' : ''}
+        <button onclick="closeModal()">Submit</button>
+        <button style="background:#ef4444;margin-top:6px;" onclick="closeModal()">Cancel</button>
+      `;
+    }
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+    window.onclick = function(e) {
+      if (e.target === modal) closeModal();
+    }
+  </script>
+</body>
+</html>
